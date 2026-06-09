@@ -111,29 +111,29 @@ export default function Orders(_: Props) {
 
             {/* FILTERS */}
             <section className="w-[1116px] h-[176px] bg-white border border-[#D1D5DB] rounded-2xl p-4">
-                <div className="grid grid-cols-5 gap-x-4 gap-y-4">
-                  {[
-                    "Origin Hub",
-                    "Rider Name",
-                    "Route",
-                    "Destination Hub",
-                    "Current Status",
-                    "Order Type",
-                    "Date Range",
-                    "Vendor",
-                    "Operation Dept",
-                    "Payment Type",
-                  ].map((item) => (
-                    <div key={item}>
-                      <label className="text-sm text-gray-500 mb-2 block">
-                        {item}
-                      </label>
-                      <select className="w-full h-[44px] border rounded-lg px-3">
-                        <option>Select</option>
-                      </select>
-                    </div>
-                  ))}
-                </div>
+              <div className="grid grid-cols-5 gap-x-4 gap-y-4">
+                {[
+                  "Origin Hub",
+                  "Rider Name",
+                  "Route",
+                  "Destination Hub",
+                  "Current Status",
+                  "Order Type",
+                  "Date Range",
+                  "Vendor",
+                  "Operation Dept",
+                  "Payment Type",
+                ].map((item) => (
+                  <div key={item}>
+                    <label className="text-sm text-gray-500 mb-2 block">
+                      {item}
+                    </label>
+                    <select className="w-full h-[44px] border rounded-lg px-3">
+                      <option>Select</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
 
 
               <div className="grid grid-cols-1 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] gap-4 mb-5">
