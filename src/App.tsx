@@ -1,14 +1,11 @@
 import { useState } from 'react'
-
 import Dashboard from './components/Dashboard'
-
-
-
 import './App.css'
 
 export type ViewType =
   | 'dashboard'
   | 'orders'
+  | 'new-order'
   | 'admin-management'
   | 'vendor-management'
   | 'rider-management'
@@ -24,7 +21,7 @@ export type ViewType =
 
 function App() {
 
-  const [view, setView] = useState<ViewType>('dashboard')
+  const [view, setView] = useState<ViewType>('new-order')
 
   // Only render Dashboard and pass setView so all navigation is handled in the sidebar
   return <Dashboard setView={(value) => setView(value)} view={view} />

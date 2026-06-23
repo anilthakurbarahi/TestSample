@@ -1,25 +1,4 @@
-import { useState, type ElementType } from 'react'
-import {
-  ArrowRight,
-  BadgeCheck,
-  Bell,
-  Bike,
-  CalendarDays,
-  ChevronDown,
-  CircleDollarSign,
-  Clock3,
-  ClipboardList,
-  HelpCircle,
-  Info,
-  LayoutDashboard,
-  MapPinned,
-  Route,
-  Search,
-  SquareArrowOutUpRight,
-  Truck,
-  User,
-  Users,
-} from 'lucide-react'
+import { useEffect, useState, type ElementType } from 'react'
 import {
   BarChart,
   Bar,
@@ -30,6 +9,7 @@ import {
 } from 'recharts'
 
 import Orders from './Orders'
+import NewOrder from './NewOrder'
 import AdminManagement from './AdminManagement'
 import VendorManagement from './VendorManagement'
 import RiderManagement from './RiderManagement'
@@ -43,9 +23,31 @@ import LossAndDamage from './operation/LossAndDamage'
 import Tickets from './cx/tickets/cx/tickets'
 import Remarks from './cx/tickets/cx/Remarks'
 
+const searchIcon = new URL('../assets/MagnifyingGlass.svg', import.meta.url).href
+const bellIcon = new URL('../assets/Bell.svg', import.meta.url).href
+const userCircleIcon = new URL('../assets/UserCircle.svg', import.meta.url).href
+const dashboardIcon = new URL('../assets/material-symbols_dashboard.svg', import.meta.url).href
+const orderIcon = new URL('../assets/lets-icons_order-fill.svg', import.meta.url).href
+const adminIcon = new URL('../assets/ri_admin-fill.svg', import.meta.url).href
+const vendorIcon = new URL('../assets/mdi_user.svg', import.meta.url).href
+const riderIcon = new URL('../assets/ri_motorbike-fill.svg', import.meta.url).href
+const helpIcon = new URL('../assets/material-symbols_help.svg', import.meta.url).href
+const infoIcon = new URL('../assets/material-symbols_info-outline-rounded.svg', import.meta.url).href
+const calendarIcon = new URL('../assets/uil_calender.svg', import.meta.url).href
+const transferIcon = new URL('../assets/icon-park-outline_transfer.svg', import.meta.url).href
+const pickupIcon = new URL('../assets/mingcute_time-fill.svg', import.meta.url).href
+const deliveryIcon = new URL('../assets/iconamoon_delivery-fill.svg', import.meta.url).href
+const verifyIcon = new URL('../assets/bitcoin-icons_verify-filled.svg', import.meta.url).href
+const suffixIcon = new URL('../assets/Suffix Icon.svg', import.meta.url).href
+const maskGroupIcon = new URL('../assets/Mask group.svg', import.meta.url).href
+const codIcon = new URL('../assets/mdi_cash-on-delivery.svg', import.meta.url).href
+const caretDownIcon = new URL('../assets/tabler_caret-down-filled.svg', import.meta.url).href
+
+
 type View =
   | 'dashboard'
   | 'orders'
+  | 'new-order'
   | 'admin-management'
   | 'vendor-management'
   | 'rider-management'
@@ -61,7 +63,7 @@ type View =
 
 type Props = {
   setView?: (v: View) => void
-  active?: 'dashboard'
+  view: View
 }
 
 const sampleData = [
@@ -75,10 +77,10 @@ const sampleData = [
 ]
 
 const overviewCards = [
-  { title: 'PENDING PICKUPS', value: '1788', icon: Clock3, color: 'text-[#D4C51B]' },
-  { title: 'PENDING  RETURN', value: '1788', icon: Truck, color: 'text-[#3F86BD]' },
-  { title: 'IN TRANSIT', value: '1788', icon: Route, color: 'text-[#B84A3F]' },
-  { title: 'PENDING DELIVERIES', value: '1788', icon: BadgeCheck, color: 'text-[#09B935]' },
+  { title: 'PENDING PICKUPS',    value: '1788', iconSrc: pickupIcon,   bg: 'bg-amber-100'   },
+  { title: 'PENDING RETURN',     value: '1788', iconSrc: deliveryIcon,  bg: 'bg-sky-100'     },
+  { title: 'IN TRANSIT',         value: '1788', iconSrc: transferIcon,  bg: 'bg-orange-100'  },
+  { title: 'PENDING DELIVERIES', value: '1788', iconSrc: verifyIcon,    bg: 'bg-emerald-100' },
 ]
 
 const todayStats = [
@@ -88,30 +90,60 @@ const todayStats = [
   { label: 'Return', value: '45' },
 ]
 
-const currentTime = '17:54 PM'
-const currentDate = 'Friday 15 May'
+function getDashboardGreeting(hour: number) {
+  if (hour >= 17) return 'Good Evening'
+  if (hour >= 12) return 'Good Afternoon'
+  return 'Good Morning'
+}
 
-const shellWidth = 'w-[286px] xl:w-[320px] 2xl:w-[360px]'
+function getCurrentDashboardClock() {
+  const now = new Date()
+  const time = now.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  })
+  const date = now
+    .toLocaleDateString('en-GB', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'short',
+    })
+    .replace(',', '')
+  const greeting = getDashboardGreeting(now.getHours())
+
+  return { time, date, greeting }
+}
+
+const shellWidth = 'w-[286px]'
 
 function NavItem({
   active,
   icon: Icon,
+  iconSrc,
   label,
   onClick,
 }: {
   active: boolean
-  icon: ElementType
+  icon?: ElementType
+  iconSrc?: string
   label: string
   onClick: () => void
 }) {
   return (
     <button
       onClick={onClick}
-      className={`w-full h-12 2xl:h-[60px] px-4 2xl:px-5 rounded-lg flex items-center gap-3 text-left text-[20px] 2xl:text-[23px] leading-none font-medium tracking-normal transition-colors ${
-        active ? 'bg-[#FFEDD5] text-black' : 'bg-white text-black hover:bg-[#FFEDD5]'
+      className={`w-full px-3 py-2.5 rounded-lg flex items-center gap-2.5 text-left text-sm font-medium tracking-normal transition-all relative ${
+        active
+          ? 'bg-[#FFEDD5] text-[#C2410C] before:absolute before:left-0 before:top-1 before:bottom-1 before:w-0.5 before:bg-[#C2410C] before:rounded-full'
+          : 'text-[#374151] hover:bg-[#FFF7ED] hover:text-[#C2410C]'
       }`}
     >
-      <Icon size={26} strokeWidth={active ? 2.5 : 2.25} className={`shrink-0 ${active ? 'text-[#C73B0A]' : 'text-black'}`} />
+      {iconSrc ? (
+        <img src={iconSrc} alt={`${label} icon`} className={`shrink-0 h-4.5 w-4.5 ${active ? 'opacity-100' : 'opacity-70'}`} />
+      ) : Icon ? (
+        <Icon size={18} strokeWidth={active ? 2.5 : 2} className={`shrink-0 ${active ? 'text-[#C2410C]' : 'text-[#6B7280]'}`} />
+      ) : null}
       <span className="min-w-0 truncate">{label}</span>
     </button>
   )
@@ -129,89 +161,113 @@ function SubNavItem({
   return (
     <button
       onClick={onClick}
-      className={`ml-10 h-9 w-[calc(100%-2.5rem)] rounded-lg px-3 text-left text-[17px] font-medium transition-colors ${
-        active ? 'bg-[#FFEDD5] text-[#C43C0B]' : 'text-[#4B5563] hover:bg-[#FFEDD5] hover:text-black'
+      className={`ml-7 h-8 w-[calc(100%-1.75rem)] rounded-md px-3 text-left text-sm font-medium transition-all flex items-center gap-2 ${
+        active
+          ? 'bg-[#FFEDD5] text-[#C2410C]'
+          : 'text-[#6B7280] hover:bg-[#FFF7ED] hover:text-[#374151]'
       }`}
     >
+      <span className={`w-1 h-1 rounded-full shrink-0 ${active ? 'bg-[#C2410C]' : 'bg-[#D1D5DB]'}`} />
       <span className="block truncate">{label}</span>
     </button>
   )
 }
 
 function DashboardHome() {
+  const [clock, setClock] = useState(getCurrentDashboardClock())
+  const [chartTab, setChartTab] = useState<'7D' | '30D'>('7D')
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setClock(getCurrentDashboardClock())
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [])
+
   return (
-    <div className="mx-auto max-w-[1488px]">
-      <header className="mb-7 flex items-start justify-between gap-6">
-        <div className="min-w-0">
-          <div className="text-[32px] leading-tight font-bold tracking-normal text-black">
-            Good Morning, Admin!
+    <div className="w-full h-full flex flex-col gap-2.5">
+
+      {/* ── Greeting + Clock ── */}
+      <div className="flex items-start justify-between">
+        <div>
+          <div className="text-[24px] font-bold leading-8 text-[#030712] font-['Inter']" role="heading" aria-level={1}>
+            {clock.greeting}
           </div>
-          <p className="mt-1 text-[22px] leading-8 text-[#4B5563]">
+          <p className="text-sm text-[#6B7280] mt-0.5">
             Operational overview for Parcel Moover across the Nepal network.
           </p>
         </div>
-
-        <div className="shrink-0 pt-1 text-right">
-          <div className="whitespace-nowrap text-[25px] leading-8 font-bold text-[#030712]">{currentTime}</div>
-          <div className="mt-1 text-[18px] leading-7 text-[#4B5563]">{currentDate}</div>
+        <div className="flex flex-col items-end">
+          <span className="text-xl font-bold text-[#030712]">{clock.time}</span>
+          <span className="text-sm text-[#6B7280]">{clock.date}</span>
         </div>
-      </header>
-
-      <div className="mb-3 text-[32px] leading-tight font-bold tracking-normal text-black">
-        Overview
       </div>
 
-      <section className="grid grid-cols-2 gap-5 xl:grid-cols-4 2xl:gap-7">
-        {overviewCards.map((card) => {
-          const Icon = card.icon
-
-          return (
+      {/* ── Overview heading + 4 Stat Cards ── */}
+      <div>
+        <div className="mb-2 text-[18px] font-bold leading-7 text-[#030712]" role="heading" aria-level={2}>
+          Overview
+        </div>
+        <section className="grid grid-cols-4 gap-3">
+          {overviewCards.map((card) => (
             <div
               key={card.title}
-              className="min-h-[164px] rounded-lg border border-[#D1D5DB] bg-white px-5 py-5"
+              className="rounded-lg border border-[#D1D5DB] bg-white p-3 flex flex-col gap-1.5"
             >
-              <Icon size={28} strokeWidth={2.7} className={card.color} />
-              <div className="mt-7 text-[18px] leading-6 font-medium text-[#4B5563]">
-                {card.title}
+              <div className="h-9 w-9 shrink-0 flex items-center justify-center">
+                <img src={card.iconSrc} alt={card.title} className="h-5 w-5 object-contain" />
               </div>
-              <div className="mt-3 text-[32px] leading-none font-bold text-[#C43C0B]">
-                {card.value}
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280]">{card.title}</p>
+              <p className="text-2xl font-bold text-[#C2410C] leading-none">{card.value}</p>
+            </div>
+          ))}
+        </section>
+      </div>
+
+      {/* ── Main 2-col layout ── */}
+      <section className="grid grid-cols-[1fr_280px] gap-3 flex-1 min-h-0 overflow-hidden">
+
+        {/* LEFT: Weekly Stats */}
+        <div className="rounded-lg border border-[#D1D5DB] bg-white p-3 flex flex-col gap-2 overflow-hidden">
+
+          {/* Chart header */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5">
+              <span className="text-base font-semibold text-[#030712]">Weekly Stats</span>
+              <img src={infoIcon} alt="Info" className="h-4 w-4 opacity-50" />
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex rounded-md border border-[#D1D5DB] overflow-hidden">
+                {(['7D', '30D'] as const).map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setChartTab(t)}
+                    className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                      chartTab === t
+                        ? 'bg-[#C2410C] text-white'
+                        : 'bg-white text-[#6B7280] hover:bg-[#F9FAFB]'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
               </div>
-            </div>
-          )
-        })}
-      </section>
-
-      <section className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_448px]">
-        <div className="min-h-[640px] rounded-lg border border-[#D1D5DB] bg-white px-5 py-5 xl:min-h-[725px]">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-[21px] leading-7 font-bold text-[#030712]">
-              Weekly Stats
-              <Info size={18} className="text-[#4B5563]" />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 xl:flex-nowrap">
-              <button className="h-9 rounded-lg bg-[#C83D0B] px-4 text-[16px] font-medium text-white">
-                7D
-              </button>
-              <button className="h-9 rounded-lg border border-[#D1D5DB] bg-white px-4 text-[16px] font-medium text-[#4B5563]">
-                30D
-              </button>
-              <button className="h-9 whitespace-nowrap rounded-lg border border-[#D1D5DB] bg-white px-3 text-[16px] font-medium text-[#4B5563] flex items-center gap-3">
-                20 May - 26 May, 2026
-                <CalendarDays size={18} />
+              <button className="h-7 px-2.5 rounded-md border border-[#D1D5DB] bg-white text-xs text-[#6B7280] flex items-center gap-1.5 hover:bg-[#F9FAFB]">
+                <img src={calendarIcon} alt="" className="h-3.5 w-3.5" />
+                20 May – 26 May, 2026
               </button>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            {['All', 'Order', 'Pickup', 'Delivered', 'Returned'].map((tab) => (
+          {/* Filter pills */}
+          <div className="flex flex-wrap gap-1.5">
+            {(['All', 'Order', 'Pickup', 'Delivered', 'Returned'] as const).map((tab, i) => (
               <button
                 key={tab}
-                className={`h-9 rounded-lg px-4 text-[15px] font-medium ${
-                  tab === 'All'
-                    ? 'bg-[#C83D0B] text-white'
-                    : 'border border-[#D1D5DB] bg-white text-[#4B5563]'
+                className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                  i === 0
+                    ? 'bg-[#C2410C] border-[#C2410C] text-white'
+                    : 'bg-white border-[#D1D5DB] text-[#6B7280] hover:border-[#C2410C] hover:text-[#C2410C]'
                 }`}
               >
                 {tab}
@@ -219,20 +275,29 @@ function DashboardHome() {
             ))}
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-7 text-[16px] leading-6 text-[#4B5563]">
-            <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#2216C8]" />Total Order</div>
-            <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#D3CC35]" />Picked Up</div>
-            <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#0DBA3D]" />Delivered</div>
-            <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#C25223]" />Returned</div>
+          {/* Legend */}
+          <div className="flex flex-wrap gap-4">
+            {[
+              { color: '#1E0CC2', label: 'Total Order' },
+              { color: '#D0C82E', label: 'Picked Up' },
+              { color: '#15803D', label: 'Delivered' },
+              { color: '#C2410C', label: 'Returned' },
+            ].map(({ color, label }) => (
+              <div key={label} className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                <span className="text-xs text-[#6B7280]">{label}</span>
+              </div>
+            ))}
           </div>
 
-          <div className="mt-6 h-[420px] rounded-lg bg-[#E5E7EB] px-4 py-5 xl:h-[522px] xl:px-5 xl:py-6">
+          {/* Bar chart – fills remaining height */}
+          <div className="flex-1 min-h-0 rounded-lg bg-[#F3F4F6] px-2 py-2">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={sampleData}
-                margin={{ top: 34, right: 14, left: 0, bottom: 0 }}
-                barGap={3}
-                barCategoryGap="18%"
+                margin={{ top: 16, right: 8, left: 0, bottom: 0 }}
+                barGap={2}
+                barCategoryGap="28%"
               >
                 <XAxis
                   dataKey="name"
@@ -241,13 +306,12 @@ function DashboardHome() {
                   interval={0}
                   tick={({ x, y, payload }) => {
                     const item = sampleData[payload.index]
-
                     return (
                       <g transform={`translate(${x},${y})`}>
-                        <text x={0} y={12} textAnchor="middle" fill="#4B5563" fontSize={11} fontWeight={700}>
+                        <text x={0} y={10} textAnchor="middle" fill="#6B7280" fontSize={8} fontWeight={700}>
                           {payload.value}
                         </text>
-                        <text x={0} y={29} textAnchor="middle" fill="#4B5563" fontSize={11}>
+                        <text x={0} y={21} textAnchor="middle" fill="#9CA3AF" fontSize={7}>
                           {item.date}
                         </text>
                       </g>
@@ -257,160 +321,173 @@ function DashboardHome() {
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: '#4B5563' }}
-                  domain={[0, 10000]}
-                  width={46}
+                  tick={{ fontSize: 8, fill: '#9CA3AF' }}
+                  domain={[0, 9000]}
+                  ticks={[0, 3000, 6000, 9000]}
+                  width={32}
                 />
-                <Tooltip cursor={{ fill: 'rgba(255,255,255,0.22)' }} />
-                <Bar dataKey="returned" fill="#D4774B" maxBarSize={21} />
-                <Bar dataKey="total" fill="#5B4CD6" maxBarSize={21} />
-                <Bar dataKey="delivered" fill="#43CB65" maxBarSize={21} />
-                <Bar dataKey="picked" fill="#DAD660" maxBarSize={21} />
+                <Tooltip
+                  cursor={{ fill: 'rgba(0,0,0,0.04)' }}
+                  contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #E5E7EB' }}
+                />
+                <Bar dataKey="total"     name="Total Order" fill="#1E0CC2" opacity={0.8} maxBarSize={14} radius={[2,2,0,0]} />
+                <Bar dataKey="picked"    name="Picked Up"   fill="#D0C82E" opacity={0.8} maxBarSize={14} radius={[2,2,0,0]} />
+                <Bar dataKey="delivered" name="Delivered"   fill="#15803D" opacity={0.8} maxBarSize={14} radius={[2,2,0,0]} />
+                <Bar dataKey="returned"  name="Returned"    fill="#C2410C" opacity={0.8} maxBarSize={14} radius={[2,2,0,0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
+
         </div>
 
-        <aside>
-          <div className="min-h-[340px] rounded-lg border border-[#D1D5DB] bg-white px-5 py-5">
-            <div className="flex items-center gap-3 text-[24px] leading-8 font-bold tracking-normal text-[#C43C0B]">
-              <MapPinned size={30} />
-              COD SETTLEMENT
-            </div>
+        {/* RIGHT column */}
+        <div className="flex flex-col gap-3 overflow-hidden">
 
-            <div className="mt-9 flex items-center justify-between gap-5">
-              <div className="text-[21px] leading-7 font-bold text-[#030712]">Total Collection</div>
-              <div className="whitespace-nowrap text-[24px] leading-8 font-bold text-[#C43C0B]">Rs. 4,200,00</div>
-            </div>
-
-            <div className="mt-8 space-y-0 text-[20px] leading-7">
-              <div className="flex items-center justify-between border-b border-[#D1D5DB] pb-4">
-                <div className="flex items-center gap-2 text-[#111827]">
-                  <span className="h-3 w-3 rounded-full bg-[#168A4A]" />
-                  Remitted
-                </div>
-                <div className="font-bold text-[#030712]">Rs. 31,000</div>
+          {/* COD Settlement */}
+          <div className="rounded-lg border border-[#D1D5DB] bg-white p-3 flex flex-col gap-2 shrink-0">
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-8 rounded-md bg-[#FFEDD5] flex items-center justify-center shrink-0">
+                <img src={codIcon} alt="" className="h-5 w-5 object-contain" />
               </div>
+              <span className="text-sm font-bold text-[#C2410C] uppercase tracking-wide">COD Settlement</span>
+            </div>
 
-              <div className="flex items-center justify-between border-b border-[#D1D5DB] py-4">
-                <div className="flex items-center gap-2 text-[#111827]">
-                  <span className="h-3 w-3 rounded-full bg-[#A56508]" />
-                  Pending
-                </div>
-                <div className="font-bold text-[#030712]">Rs. 3,89,000</div>
+            <div className="flex justify-between items-center pb-2 border-b border-[#D1D5DB]">
+              <span className="text-sm font-semibold text-[#030712]">Total  Collection</span>
+              <span className="text-sm font-bold text-[#C2410C]">Rs. 4,200,00</span>
+            </div>
+
+            <div className="flex justify-between items-center py-1.5 border-b border-[#D1D5DB]">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#15803D]" />
+                <span className="text-sm text-[#030712]">Remitted</span>
               </div>
+              <span className="text-sm font-semibold text-[#030712]">Rs. 31,000</span>
             </div>
 
-            <div className="mt-4 flex items-center justify-between">
-              <div className="text-[20px] leading-7 font-bold text-[#030712]">Settlement Progress</div>
-              <div className="text-[20px] leading-7 font-bold text-[#C43C0B]">7.38%</div>
+            <div className="flex justify-between items-center py-1.5 border-b border-[#D1D5DB]">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#A16207]" />
+                <span className="text-sm text-[#030712]">Pending</span>
+              </div>
+              <span className="text-sm font-semibold text-[#030712]">Rs. 3,89,000</span>
             </div>
 
-            <div className="mt-3 h-4 rounded-full bg-[#D9D9D9]">
-              <div className="h-4 w-[26%] rounded-l-full bg-[#C43C0B]" />
+            <div className="flex flex-col gap-1.5 pt-0.5">
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-semibold text-[#030712]">Settlement Progress</span>
+                <span className="text-sm font-bold text-[#C2410C]">7.38%</span>
+              </div>
+              <div className="h-2.5 w-full rounded-full bg-[#E5E7EB] overflow-hidden">
+                <div className="h-2.5 rounded-full bg-[#C2410C]" style={{ width: '7.38%' }} />
+              </div>
             </div>
           </div>
 
-          <div className="mt-6">
-            <div className="text-[24px] leading-8 font-bold tracking-normal text-[#C43C0B]">
-              Today&apos;s Overview
-            </div>
-
-            <div className="mt-3 grid grid-cols-2 gap-5">
+          {/* Today's Overview */}
+          <div className="flex flex-col gap-2 shrink-0">
+            <span className="text-base font-bold text-[#C2410C]">Today's Overview</span>
+            <div className="grid grid-cols-2 gap-2">
               {todayStats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="h-[108px] rounded-lg border border-[#D1D5DB] bg-white px-3 py-4"
+                  className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2.5 flex flex-col gap-1"
                 >
-                  <div className="text-[20px] leading-7 font-bold text-[#030712]">{stat.label}</div>
-                  <div className="mt-4 text-[28px] leading-none font-bold text-[#C43C0B]">{stat.value}</div>
+                  <span className="text-xs font-semibold text-[#6B7280] leading-tight">{stat.label}</span>
+                  <span className="text-2xl font-bold text-[#C2410C]">{stat.value}</span>
                 </div>
               ))}
             </div>
           </div>
-        </aside>
+
+        </div>
       </section>
     </div>
   )
 }
 
-export default function Dashboard({ setView, view }: Props & { view: string }) {
+
+export default function Dashboard({ setView, view }: Props) {
   const [operationOpen, setOperationOpen] = useState(view.startsWith('operation-'))
   const [cxOpen, setCxOpen] = useState(view.startsWith('cx-'))
   const operationActive = view.startsWith('operation-')
   const cxActive = view.startsWith('cx-')
 
   return (
-    <div className="min-h-screen bg-[#F3F4F6] text-black">
-      <header className="h-[92px] border-b border-[#D1D5DB] bg-white flex items-center overflow-hidden">
-        <div className={`${shellWidth} shrink-0 px-[18px]`}>
-          <div className="h-11 w-[88px] border border-black bg-white flex items-center justify-center text-[18px] font-normal text-black">
-            logo
-          </div>
+    <div className="w-screen h-screen bg-[#F3F4F6] text-black overflow-hidden flex flex-col">
+      {/* ── Top Header ── */}
+      <header className="w-full h-[68px] px-3 bg-white border-b border-[#D1D5DB] flex items-center gap-4 shrink-0">
+        {/* Logo */}
+        <div className="flex h-9 w-[71px] shrink-0 items-center justify-center overflow-hidden border border-black bg-white">
+          <span className="text-[14px] font-normal leading-5 text-black">logo</span>
         </div>
 
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-4 px-5 2xl:gap-6 2xl:px-8">
-          <div className="flex min-w-0 flex-1 items-center gap-3 2xl:ml-[110px] 2xl:gap-5">
-            <div className="relative min-w-[180px] max-w-[432px] flex-1">
-              <input
-                type="text"
-                placeholder="Search number, name, tracking id"
-                className="h-11 w-full rounded border border-[#D1D5DB] bg-white pl-10 pr-4 text-[18px] text-[#4B5563] outline-none placeholder:text-[#6B7280] focus:border-[#C43C0B]"
-              />
-              <Search size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#4B5563]" />
-            </div>
-
-            <button className="hidden h-11 rounded bg-[#C43C0B] px-4 text-[18px] font-medium text-white lg:flex items-center gap-3 hover:bg-[#A83208]">
-              Search
-              <ArrowRight size={22} />
-            </button>
+        {/* Search box + button – flex-centered in remaining space */}
+        <div className="flex flex-1 items-center justify-center gap-2">
+          <div className="h-9 w-full max-w-[360px] px-3 bg-[#F9FAFB] rounded-md border border-[#D1D5DB] flex items-center gap-2.5 focus-within:border-[#C2410C] focus-within:bg-white transition-colors">
+            <img src={searchIcon} alt="search" className="h-4 w-4 shrink-0 opacity-50" />
+            <input
+              type="text"
+              placeholder="Search number, name, tracking id"
+              className="flex-1 bg-transparent text-sm text-[#374151] placeholder:text-[#9CA3AF] outline-none"
+            />
           </div>
+          <button className="h-9 px-4 bg-[#C2410C] hover:bg-[#9A3412] active:scale-[0.98] rounded-md flex items-center gap-2 text-white text-sm font-medium shrink-0 transition-all">
+            <img src={searchIcon} alt="" className="h-3.5 w-3.5 invert" />
+            Search
+          </button>
+        </div>
 
-          <div className="flex shrink-0 items-center gap-4 2xl:gap-7">
-            <button className="hidden h-11 min-w-[166px] whitespace-nowrap rounded border border-[#C43C0B] bg-white px-3 text-[18px] font-medium text-[#C43C0B] xl:flex items-center gap-3 hover:bg-[#FFEDD5]">
-              Unclosed cmt
-              <SquareArrowOutUpRight size={17} fill="#C43C0B" />
-            </button>
-
-            <button className="hidden h-11 w-11 items-center justify-center text-[#C43C0B] hover:text-[#A83208] lg:flex">
-              <Bell size={35} fill="currentColor" strokeWidth={0} />
-            </button>
-
-            <button className="h-12 w-12 rounded-full border-[5px] border-[#C43C0B] text-[#C43C0B] flex items-center justify-center hover:bg-[#FFEDD5]">
-              <User size={29} strokeWidth={2.5} />
-            </button>
+        {/* Actions */}
+        <div className="flex items-center gap-3 shrink-0">
+          <button className="h-9 px-3 bg-white rounded-md border border-[#C2410C] flex items-center gap-1.5 text-[#C2410C] text-sm font-medium hover:bg-[#FFF7ED] transition-colors shrink-0">
+            Unclosed cmt
+            <img src={suffixIcon} alt="" className="h-3 w-3" />
+          </button>
+          <button className="w-9 h-9 rounded-md border border-[#D1D5DB] bg-white flex items-center justify-center text-[#6B7280] hover:bg-[#F3F4F6] transition-colors">
+            <img src={bellIcon} alt="Notifications" className="h-5 w-5" />
+          </button>
+          <div className="w-9 h-9 bg-[#C2410C] rounded-full flex items-center justify-center cursor-pointer hover:bg-[#9A3412] transition-colors">
+            <img src={userCircleIcon} alt="Profile" className="h-6 w-6 rounded-full" />
           </div>
         </div>
       </header>
 
-      <div className="flex h-[calc(100vh-92px)] min-h-0 overflow-hidden">
-        <aside className={`${shellWidth} shrink-0 border-r border-[#D1D5DB] bg-white px-[18px] py-5 flex flex-col`}>
-          <div className="flex-1 overflow-y-auto overflow-x-hidden pr-1">
-            <nav className="space-y-2 2xl:space-y-3">
-              <NavItem active={view === 'dashboard'} icon={LayoutDashboard} label="Dashboard" onClick={() => setView?.('dashboard')} />
-              <NavItem active={view === 'orders'} icon={ClipboardList} label="Order" onClick={() => setView?.('orders')} />
-              <NavItem active={view === 'admin-management'} icon={Users} label="Admin Management" onClick={() => setView?.('admin-management')} />
-              <NavItem active={view === 'vendor-management'} icon={User} label="Vendor Management" onClick={() => setView?.('vendor-management')} />
-              <NavItem active={view === 'rider-management'} icon={Bike} label="Rider Management" onClick={() => setView?.('rider-management')} />
-              <NavItem active={view === 'finance-management'} icon={CircleDollarSign} label="Finance Management" onClick={() => setView?.('finance-management')} />
+      <div className="flex flex-1 min-h-0 overflow-hidden">
+        {/* ── Sidebar ── */}
+        <aside className={`${shellWidth} shrink-0 border-r border-[#D1D5DB] bg-white flex flex-col overflow-y-auto`}>
+          {/* Main Nav */}
+          <div className="flex-1 px-3 py-3 flex flex-col gap-0.5">
+            <nav className="flex flex-col gap-0.5">
+              <NavItem active={view === 'dashboard'} iconSrc={dashboardIcon} label="Dashboard" onClick={() => setView?.('dashboard')} />
+              <NavItem active={view === 'orders'} iconSrc={orderIcon} label="Order" onClick={() => setView?.('orders')} />
+
+              <NavItem active={view === 'admin-management'} iconSrc={adminIcon} label="Admin Management" onClick={() => setView?.('admin-management')} />
+              <NavItem active={view === 'vendor-management'} iconSrc={vendorIcon} label="Vendor Management" onClick={() => setView?.('vendor-management')} />
+              <NavItem active={view === 'rider-management'} iconSrc={riderIcon} label="Rider Management" onClick={() => setView?.('rider-management')} />
+              <NavItem active={view === 'finance-management'} iconSrc={maskGroupIcon} label="Finance Management" onClick={() => setView?.('finance-management')} />
             </nav>
 
-            <div className="mt-5 border-t border-[#D1D5DB] pt-4">
+            {/* Operation section */}
+            <div className="mt-3">
+              <div className="px-3 mb-1">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Operations</span>
+              </div>
               <button
                 onClick={() => setOperationOpen((open) => !open)}
-                className={`h-10 w-full flex items-center justify-between text-[22px] 2xl:text-[24px] leading-none font-bold transition-colors ${
-                  operationActive ? 'text-[#C43C0B]' : 'text-[#4B5563] hover:text-black'
+                className={`w-full px-3 py-2 rounded-lg flex items-center justify-between text-sm font-semibold transition-all ${
+                  operationActive ? 'text-[#C2410C]' : 'text-[#374151] hover:bg-[#F9FAFB]'
                 }`}
               >
-                Operation
-                <ChevronDown
-                  size={29}
-                  fill="currentColor"
-                  className={`transition-transform ${operationOpen ? 'rotate-180' : ''}`}
+                <span>Operation</span>
+                <img
+                  src={caretDownIcon}
+                  alt=""
+                  className={`h-4 w-4 opacity-60 transition-transform ${operationOpen ? 'rotate-180' : ''}`}
                 />
               </button>
               {operationOpen && (
-                <nav className="mt-2 space-y-1">
+                <nav className="mt-0.5 flex flex-col gap-0.5">
                   <SubNavItem active={view === 'operation-pickup'} label="Pickup" onClick={() => setView?.('operation-pickup')} />
                   <SubNavItem active={view === 'operation-dispatch'} label="Dispatch" onClick={() => setView?.('operation-dispatch')} />
                   <SubNavItem active={view === 'operation-oov'} label="OOV" onClick={() => setView?.('operation-oov')} />
@@ -421,22 +498,26 @@ export default function Dashboard({ setView, view }: Props & { view: string }) {
               )}
             </div>
 
-            <div className="mt-6">
+            {/* CX/Tickets section */}
+            <div className="mt-3">
+              <div className="px-3 mb-1">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Customer Support</span>
+              </div>
               <button
                 onClick={() => setCxOpen((open) => !open)}
-                className={`h-10 w-full flex items-center justify-between text-[22px] 2xl:text-[24px] leading-none font-bold transition-colors ${
-                  cxActive ? 'text-[#C43C0B]' : 'text-[#4B5563] hover:text-black'
+                className={`w-full px-3 py-2 rounded-lg flex items-center justify-between text-sm font-semibold transition-all ${
+                  cxActive ? 'text-[#C2410C]' : 'text-[#374151] hover:bg-[#F9FAFB]'
                 }`}
               >
-                CX/Tickets
-                <ChevronDown
-                  size={29}
-                  fill="currentColor"
-                  className={`transition-transform ${cxOpen ? 'rotate-180' : ''}`}
+                <span>CX / Tickets</span>
+                <img
+                  src={caretDownIcon}
+                  alt=""
+                  className={`h-4 w-4 opacity-60 transition-transform ${cxOpen ? 'rotate-180' : ''}`}
                 />
               </button>
               {cxOpen && (
-                <nav className="mt-2 space-y-1">
+                <nav className="mt-0.5 flex flex-col gap-0.5">
                   <SubNavItem active={view === 'cx-tickets'} label="Tickets" onClick={() => setView?.('cx-tickets')} />
                   <SubNavItem active={view === 'cx-remarks'} label="Remarks" onClick={() => setView?.('cx-remarks')} />
                 </nav>
@@ -444,15 +525,19 @@ export default function Dashboard({ setView, view }: Props & { view: string }) {
             </div>
           </div>
 
-          <button className="h-12 w-full flex items-center gap-3 text-left text-[20px] 2xl:text-[24px] leading-none font-medium text-black">
-            <HelpCircle size={28} fill="black" className="text-white" />
-            Help and Support
-          </button>
+          {/* Sidebar Footer */}
+          <div className="border-t border-[#D1D5DB] px-3 py-3">
+            <button className="w-full px-3 py-2.5 rounded-lg flex items-center gap-2.5 text-sm font-medium text-[#6B7280] hover:bg-[#F9FAFB] hover:text-[#374151] transition-all">
+              <img src={helpIcon} alt="Help" className="h-4 w-4 opacity-60" />
+              Help and Support
+            </button>
+          </div>
         </aside>
 
-        <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-[#F3F4F6] px-5 py-6 2xl:px-6">
-          {view === 'dashboard' && <DashboardHome />}
+        <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-[#F3F4F6] px-3 py-4 flex flex-col">
+          {view === 'dashboard' && <div className="flex-1 min-h-0 h-full"><DashboardHome /></div>}
           {view === 'orders' && <Orders setView={setView} />}
+          {view === 'new-order' && <NewOrder setView={setView} />}
           {view === 'admin-management' && <AdminManagement setView={setView} />}
           {view === 'vendor-management' && <VendorManagement setView={setView} />}
           {view === 'rider-management' && <RiderManagement setView={setView} />}

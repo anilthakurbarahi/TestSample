@@ -1,227 +1,194 @@
-import { useRef } from "react";
+import { useState } from 'react';
+import { Download, Printer } from 'lucide-react';
+import Pagination from '../shared/Pagination';
+import searchIcon from '../../assets/MagnifyingGlass.svg';
 
 type Props = {
   setView?: (v: any) => void;
 };
 
+const STATUS_TABS = [
+  'Pickup Order',
+  'Rider Assigned',
+  'Pickup Completed',
+  'Arrived',
+  'Failed',
+  'Cancelled',
+];
+
+const samplePickupOrders = [
+  {
+    sn: 1,
+    orderType: 'Standard',
+    serviceType: 'DTD',
+    senderName: 'Abishek Thapa',
+    senderPhone: '+977 9841000001',
+    address: 'Lalitpur',
+    pieces: 6,
+    pickupRider: 'Sagar Thapa',
+  },
+  {
+    sn: 2,
+    orderType: 'Express',
+    serviceType: 'DTD',
+    senderName: 'Sita Dev',
+    senderPhone: '+977 9801000002',
+    address: 'Kathmandu',
+    pieces: 3,
+    pickupRider: 'Ram KC',
+  },
+  {
+    sn: 3,
+    orderType: 'Standard',
+    serviceType: 'DTD',
+    senderName: 'Madan Krishna',
+    senderPhone: '+977 9860000003',
+    address: 'Pokhara',
+    pieces: 12,
+    pickupRider: 'Sameer Lama',
+  },
+  {
+    sn: 4,
+    orderType: 'Express',
+    serviceType: 'DTD',
+    senderName: 'Kalpana Sen',
+    senderPhone: '+977 9818000004',
+    address: 'Chitwan',
+    pieces: 8,
+    pickupRider: 'Kiran Dev',
+  },
+  {
+    sn: 5,
+    orderType: 'Standard',
+    serviceType: 'DTD',
+    senderName: 'Nabin Thapa',
+    senderPhone: '+977 9843000005',
+    address: 'Bhaktapur',
+    pieces: 4,
+    pickupRider: 'Mandip Giri',
+  },
+];
+
 export default function Pickup(_: Props) {
-  const tableScrollRef = useRef<HTMLDivElement | null>(null);
-
-  const scrollTable = (offset: number) => {
-    tableScrollRef.current?.scrollBy({
-      left: offset,
-      behavior: "smooth",
-    });
-  };
-
-  const scrollToPosition = (position: 'start' | 'mid' | 'end') => {
-    if (!tableScrollRef.current) return;
-    const el = tableScrollRef.current;
-    let targetLeft = 0;
-    if (position === 'mid') {
-      targetLeft = (el.scrollWidth - el.clientWidth) / 2;
-    } else if (position === 'end') {
-      targetLeft = el.scrollWidth - el.clientWidth;
-    }
-    el.scrollTo({
-      left: targetLeft,
-      behavior: "smooth",
-    });
-  };
+  const [activeTab, setActiveTab] = useState(0);
 
   return (
     <div className="space-y-6">
-
-        {/* HEADER */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-3xl font-bold text-gray-900">
-              Pickup Operations
-            </h2>
-
-            <p className="text-sm text-gray-500 mt-1">
-              Manage and track pickup orders across the hub network.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button className="px-4 py-2 border rounded-xl bg-white hover:bg-gray-50">
-              Bulk Action
-            </button>
-
-            <button className="px-4 py-2 border rounded-xl bg-white hover:bg-gray-50">
-              Download
-            </button>
-
-            <button className="px-4 py-2 border rounded-xl bg-white hover:bg-gray-50">
-              Print
-            </button>
-          </div>
+      {/* HEADER */}
+      <div>
+        <div className="text-[24px] font-semibold leading-8 text-[#030712]" role="heading" aria-level={1}>
+          Pickup Operations
         </div>
-
-        {/* MAIN CARD */}
-        <div className="bg-white p-5 rounded-[24px] shadow-sm border border-[#e8e9eb]">
-
-          {/* TABS */}
-          <div className="flex gap-2 overflow-x-auto pb-3 mb-5">
-            {[
-              "Pickup order",
-              "Rider Assigned",
-              "Pickup Completed",
-              "Arrived",
-              "Failed",
-              "Cancelled",
-            ].map((t, i) => (
-              <button
-                key={t}
-                className={`px-4 py-2 rounded-full whitespace-nowrap text-sm transition ${
-                  i === 0
-                    ? "bg-orange-100 text-orange-700"
-                    : "bg-gray-100 hover:bg-gray-200"
-                }`}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-
-          {/* SEARCH + ACTION */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
-            <div className="w-full lg:w-[320px]">
-              <input
-                className="w-full border rounded-xl px-4 py-3 outline-none"
-                placeholder="Search tracking id"
-              />
-            </div>
-
-            <div>
-              <button className="px-4 py-3 border rounded-xl bg-white hover:bg-gray-50">
-                Action
-              </button>
-            </div>
-          </div>
-
-          {/* TABLE */}
-          <div className="w-full overflow-hidden rounded-2xl border border-[#e8e9eb]">
-            <div ref={tableScrollRef} className="overflow-x-auto">
-              <table className="min-w-[1000px] w-full">
-                <thead className="bg-gray-50">
-                  <tr>
-                    {[
-                      "SN",
-                      "ORDER TYPE",
-                      "SERVICE TYPE",
-                      "SENDER",
-                      "ADDRESS",
-                      "PIECES",
-                      "PICKUP RIDER",
-                      "ACTION",
-                    ].map((h) => (
-                      <th
-                        key={h}
-                        className="px-4 py-4 text-xs uppercase tracking-wider text-left text-gray-500 whitespace-nowrap"
-                      >
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {[1, 2, 3].map((i) => (
-                    <tr
-                      key={i}
-                      className="border-b border-gray-100 text-sm hover:bg-gray-50 transition"
-                    >
-                      <td className="px-4 py-4 whitespace-nowrap">
-                        {i}
-                      </td>
-
-                      <td className="px-4 py-4 whitespace-nowrap">
-                        <span className="inline-block w-6 h-6 bg-green-500 rounded-full" />
-                      </td>
-
-                      <td className="px-4 py-4 whitespace-nowrap">
-                        DTD
-                      </td>
-
-                      <td className="px-4 py-4 whitespace-nowrap">
-                        SENDER NAME
-
-                        <div className="text-xs text-gray-400 mt-1">
-                          9700000000
-                        </div>
-                      </td>
-
-                      <td className="px-4 py-4 whitespace-nowrap">
-                        Lalitpur
-                      </td>
-
-                      <td className="px-4 py-4 whitespace-nowrap">
-                        6
-                      </td>
-
-                      <td className="px-4 py-4 whitespace-nowrap">
-                        RIDER NAME
-                      </td>
-
-                      <td className="px-4 py-4 whitespace-nowrap">
-                        <button className="bg-orange-700 text-white px-4 py-2 rounded-xl text-sm hover:bg-orange-800 transition">
-                          view details
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* PAGINATION */}
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-4 mt-5">
-
-            <div className="text-sm text-gray-500">
-              showing 1 of 10 of 97 results
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => scrollTable(-300)}
-                className="w-9 h-9 border rounded-lg hover:bg-gray-50 flex items-center justify-center text-sm font-medium"
-              >
-                &lt;
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToPosition('start')}
-                className="w-9 h-9 border rounded-lg hover:bg-gray-50 flex items-center justify-center text-sm font-medium"
-              >
-                1
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToPosition('mid')}
-                className="w-9 h-9 border rounded-lg hover:bg-gray-50 flex items-center justify-center text-sm font-medium"
-              >
-                2
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToPosition('end')}
-                className="w-9 h-9 border rounded-lg hover:bg-gray-50 flex items-center justify-center text-sm font-medium"
-              >
-                3
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollTable(300)}
-                className="w-9 h-9 border rounded-lg hover:bg-gray-50 flex items-center justify-center text-sm font-medium"
-              >
-                &gt;
-              </button>
-            </div>
-          </div>
-        </div>
+        <p className="text-sm text-[#6B7280] mt-0.5">
+          Manage and track pickup orders across the hub network.
+        </p>
       </div>
+
+      {/* STATUS TABS */}
+      <div className="flex w-full overflow-hidden rounded-lg border border-[#D1D5DB] bg-white">
+        {STATUS_TABS.map((tab, i) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(i)}
+            className={`flex-1 min-w-0 h-9 border-r border-[#D1D5DB] px-3 text-center text-xs font-medium last:border-r-0 transition-colors ${
+              activeTab === i
+                ? 'bg-[#FFEDD5] text-[#C2410C] font-semibold'
+                : 'bg-white text-[#6B7280] hover:bg-[#F9FAFB]'
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      {/* TOOLBAR */}
+      <div className="flex items-center gap-3">
+        <div className="flex-1 relative">
+          <img src={searchIcon} alt="" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" />
+          <input
+            type="text"
+            placeholder="Search tracking id"
+            className="w-full h-9 pl-9 pr-3 border border-[#D1D5DB] bg-white rounded-md text-sm focus:outline-none focus:border-[#C2410C]"
+          />
+        </div>
+        <button className="h-9 px-4 border border-[#D1D5DB] bg-white text-[#374151] rounded-md text-sm font-medium hover:bg-[#F9FAFB] transition-colors inline-flex items-center gap-1.5">
+          Bulk Action
+        </button>
+        <button className="h-9 px-4 border border-[#D1D5DB] bg-white text-[#374151] rounded-md text-sm font-medium hover:bg-[#F9FAFB] transition-colors inline-flex items-center gap-1.5">
+          <Download size={15} />
+          Download
+        </button>
+        <button className="h-9 px-4 border border-[#D1D5DB] bg-white text-[#374151] rounded-md text-sm font-medium hover:bg-[#F9FAFB] transition-colors inline-flex items-center gap-1.5">
+          <Printer size={15} />
+          Print
+        </button>
+      </div>
+
+      {/* TABLE */}
+      <div className="rounded-lg border border-[#D1D5DB] bg-white overflow-x-auto">
+        <table className="min-w-[900px] w-full">
+          <thead className="bg-[#F9FAFB]">
+            <tr>
+              {['SN', 'Order Type', 'Service Type', 'Sender', 'Address', 'Pieces', 'Pickup Rider', 'Action'].map(
+                (h) => (
+                  <th
+                    key={h}
+                    className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-[#6B7280] whitespace-nowrap"
+                  >
+                    {h}
+                  </th>
+                )
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {samplePickupOrders.map((order) => (
+              <tr
+                key={order.sn}
+                className="border-b border-[#D1D5DB] last:border-b-0 hover:bg-[#FFFAF6]"
+              >
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">
+                  {order.sn}
+                </td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                        order.orderType === 'Standard' ? 'bg-[#16A34A]' : 'bg-[#2563EB]'
+                      }`}
+                    />
+                    {order.orderType}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">
+                  {order.serviceType}
+                </td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">
+                  <div>{order.senderName}</div>
+                  <div className="text-xs text-[#6B7280] mt-0.5">{order.senderPhone}</div>
+                </td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">
+                  {order.address}
+                </td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">
+                  {order.pieces}
+                </td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">
+                  {order.pickupRider}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <button className="h-8 px-3 bg-[#C2410C] text-white rounded-md text-xs font-medium hover:bg-[#9A3412] transition-colors">
+                    View Details
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* PAGINATION */}
+      <Pagination totalResults={97} />
+    </div>
   );
 }

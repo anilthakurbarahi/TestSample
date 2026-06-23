@@ -1,281 +1,217 @@
-import { useRef } from "react";
-import { Download, Printer } from "lucide-react";
+import { useState } from 'react';
+import { Download, Printer } from 'lucide-react';
+import Pagination from '../shared/Pagination';
+import searchIcon from '../../assets/MagnifyingGlass.svg';
 
 type Props = {
   setView?: (v: any) => void;
 };
 
+const STATUS_TABS = ['OOV', 'Dispatch Manifest', 'Dispatched', 'Arrived at Branch'];
+
+const sampleOOVOrders = [
+  {
+    sn: 1,
+    date: '17 May 2026',
+    trackingId: 'TRK-8821932',
+    orderType: 'Standard',
+    sender: 'Abishek Thapa',
+    senderPhone: '+977 9841******',
+    receiver: 'Suresh KC',
+    receiverPhone: '+977 9851******',
+    location: 'Kathmandu',
+    weight: '1 Kg',
+    cod: 'Rs. 1,500',
+    lastUpdated: '18 May 2026, 02:30 PM',
+    remark: 'Fragile',
+  },
+  {
+    sn: 2,
+    date: '16 May 2026',
+    trackingId: 'TRK-8821933',
+    orderType: 'Express',
+    sender: 'Sita Dev',
+    senderPhone: '+977 9801******',
+    receiver: 'Ram Bahadur',
+    receiverPhone: '+977 9813******',
+    location: 'Lalitpur',
+    weight: '2 Kg',
+    cod: 'Rs. 0',
+    lastUpdated: '17 May 2026, 11:00 AM',
+    remark: 'None',
+  },
+  {
+    sn: 3,
+    date: '15 May 2026',
+    trackingId: 'TRK-8821934',
+    orderType: 'Standard',
+    sender: 'Madan Krishna',
+    senderPhone: '+977 9860******',
+    receiver: 'Gopal Hari',
+    receiverPhone: '+977 9845******',
+    location: 'Pokhara Hub',
+    weight: '1.5 Kg',
+    cod: 'Rs. 3,200',
+    lastUpdated: '16 May 2026, 04:15 PM',
+    remark: 'Handle with care',
+  },
+  {
+    sn: 4,
+    date: '14 May 2026',
+    trackingId: 'TRK-8821935',
+    orderType: 'Standard',
+    sender: 'Kalpana Sen',
+    senderPhone: '+977 9818******',
+    receiver: 'Rita Shah',
+    receiverPhone: '+977 9802******',
+    location: 'Chitwan branch',
+    weight: '0.5 Kg',
+    cod: 'Rs. 800',
+    lastUpdated: '15 May 2026, 09:30 AM',
+    remark: 'Fragile',
+  },
+  {
+    sn: 5,
+    date: '13 May 2026',
+    trackingId: 'TRK-8821936',
+    orderType: 'Express',
+    sender: 'Nabin Thapa',
+    senderPhone: '+977 9843******',
+    receiver: 'Melina Rai',
+    receiverPhone: '+977 9816******',
+    location: 'Pokhara Hub',
+    weight: '2.5 Kg',
+    cod: 'Rs. 4,500',
+    lastUpdated: '14 May 2026, 05:00 PM',
+    remark: 'Fragile',
+  },
+];
+
 export default function OOV(_: Props) {
-  const tableScrollRef = useRef<HTMLDivElement | null>(null);
-
-  const scrollTable = (offset: number) => {
-    tableScrollRef.current?.scrollBy({
-      left: offset,
-      behavior: "smooth",
-    });
-  };
-
-  const scrollToPosition = (
-    position: "start" | "mid" | "end"
-  ) => {
-    if (!tableScrollRef.current) return;
-
-    const el = tableScrollRef.current;
-
-    let targetLeft = 0;
-
-    if (position === "mid") {
-      targetLeft =
-        (el.scrollWidth - el.clientWidth) / 2;
-    } else if (position === "end") {
-      targetLeft =
-        el.scrollWidth - el.clientWidth;
-    }
-
-    el.scrollTo({
-      left: targetLeft,
-      behavior: "smooth",
-    });
-  };
+  const [activeTab, setActiveTab] = useState(0);
 
   return (
     <div className="space-y-6">
-
       {/* HEADER */}
-      <div className="flex items-center justify-between mb-6">
-
-        <div>
-          <h2 className="text-2xl font-semibold">
-            Out Of The Valley (OOV)
-          </h2>
-
-          <p className="text-sm text-gray-500">
-            Keep tracking of your dispatch orders across the entire hub network.
-          </p>
+      <div>
+        <div className="text-[24px] font-semibold leading-8 text-[#030712]" role="heading" aria-level={1}>
+          Out of Valley (OOV)
         </div>
-
+        <p className="text-sm text-[#6B7280] mt-0.5">
+          Track dispatch orders across the entire hub network beyond the valley.
+        </p>
       </div>
 
-      {/* STATUS BUTTONS */}
-      <div className="bg-white rounded-[20px] p-5 shadow-sm border border-[#e8e9eb]">
+      {/* STATUS TABS */}
+      <div className="flex w-full overflow-hidden rounded-lg border border-[#D1D5DB] bg-white">
+        {STATUS_TABS.map((tab, i) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(i)}
+            className={`flex-1 min-w-0 h-9 border-r border-[#D1D5DB] px-3 text-center text-xs font-medium last:border-r-0 transition-colors ${
+              activeTab === i
+                ? 'bg-[#FFEDD5] text-[#C2410C] font-semibold'
+                : 'bg-white text-[#6B7280] hover:bg-[#F9FAFB]'
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
 
-        <div className="flex flex-wrap gap-3 mb-5">
-
-          {[
-            "OOV",
-            "Dispatch Manifest",
-            "Dispatched",
-            "Arrived at Branch",
-          ].map((item) => (
-
-            <button
-              key={item}
-              className="border px-5 py-3 rounded-xl hover:bg-orange-50 hover:border-orange-300"
-            >
-              {item}
-            </button>
-
-          ))}
-
-        </div>
-
-        {/* SEARCH + ACTION */}
-        <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-
+      {/* TOOLBAR */}
+      <div className="flex items-center gap-3">
+        <div className="flex-1 relative">
+          <img src={searchIcon} alt="" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" />
           <input
             type="text"
             placeholder="Search tracking id"
-            className="border rounded-xl px-4 py-3 outline-none flex-1"
+            className="w-full h-9 pl-9 pr-3 border border-[#D1D5DB] bg-white rounded-md text-sm focus:outline-none focus:border-[#C2410C]"
           />
-
-          <div className="flex items-center gap-3">
-
-            <button className="border px-5 py-3 rounded-xl">
-              Action
-            </button>
-
-            <button className="border px-5 py-3 rounded-xl flex items-center gap-2">
-              <Download size={16} />
-              Download
-            </button>
-
-            <button className="border px-5 py-3 rounded-xl flex items-center gap-2">
-              <Printer size={16} />
-              Print
-            </button>
-
-          </div>
-
         </div>
-
+        <button className="h-9 px-4 border border-[#D1D5DB] bg-white text-[#374151] rounded-md text-sm font-medium hover:bg-[#F9FAFB] transition-colors inline-flex items-center gap-1.5">
+          Action
+        </button>
+        <button className="h-9 px-4 border border-[#D1D5DB] bg-white text-[#374151] rounded-md text-sm font-medium hover:bg-[#F9FAFB] transition-colors inline-flex items-center gap-1.5">
+          <Download size={15} />
+          Download
+        </button>
+        <button className="h-9 px-4 border border-[#D1D5DB] bg-white text-[#374151] rounded-md text-sm font-medium hover:bg-[#F9FAFB] transition-colors inline-flex items-center gap-1.5">
+          <Printer size={15} />
+          Print
+        </button>
       </div>
 
       {/* TABLE */}
-      <div className="w-full overflow-hidden bg-white rounded-[20px] shadow-sm border border-[#e8e9eb]">
-
-        <div
-          ref={tableScrollRef}
-          className="overflow-x-auto"
-        >
-
-          <table className="w-full min-w-[1600px]">
-
-            <thead className="bg-gray-50 border-b">
-
-              <tr>
-
-                <th className="px-4 py-4 text-left">
-                  <input type="checkbox" />
-                </th>
-
-                <th className="px-4 py-4 text-left text-xs text-gray-500 uppercase">
-                  SN
-                </th>
-
-                <th className="px-4 py-4 text-left text-xs text-gray-500 uppercase">
-                  Date
-                </th>
-
-                <th className="px-4 py-4 text-left text-xs text-gray-500 uppercase">
-                  Tracking ID
-                </th>
-
-                <th className="px-4 py-4 text-left text-xs text-gray-500 uppercase">
-                  Order Type
-                </th>
-
-                <th className="px-4 py-4 text-left text-xs text-gray-500 uppercase">
-                  Sender
-                </th>
-
-                <th className="px-4 py-4 text-left text-xs text-gray-500 uppercase">
-                  Receiver
-                </th>
-
-                <th className="px-4 py-4 text-left text-xs text-gray-500 uppercase">
-                  Location
-                </th>
-
-                <th className="px-4 py-4 text-left text-xs text-gray-500 uppercase">
-                  Weight
-                </th>
-
-                <th className="px-4 py-4 text-left text-xs text-gray-500 uppercase">
-                  COD
-                </th>
-
-                <th className="px-4 py-4 text-left text-xs text-gray-500 uppercase">
-                  Last Updated
-                </th>
-
-                <th className="px-4 py-4 text-left text-xs text-gray-500 uppercase">
-                  Remark
-                </th>
-
-              </tr>
-
-            </thead>
-
-            <tbody>
-
-              {[1, 2, 3, 4, 5].map((i) => (
-
-                <tr
-                  key={i}
-                  className="border-b text-sm hover:bg-gray-50 h-[72px]"
+      <div className="rounded-lg border border-[#D1D5DB] bg-white overflow-x-auto">
+        <table className="min-w-[1600px] w-full">
+          <thead className="bg-[#F9FAFB]">
+            <tr>
+              <th className="px-4 py-3 text-left">
+                <input type="checkbox" className="w-4 h-4 rounded border-[#D1D5DB] accent-[#C2410C]" />
+              </th>
+              {[
+                'SN',
+                'Date',
+                'Tracking ID',
+                'Order Type',
+                'Sender',
+                'Receiver',
+                'Location',
+                'Weight',
+                'COD',
+                'Last Updated',
+                'Remark',
+              ].map((h) => (
+                <th
+                  key={h}
+                  className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-[#6B7280] whitespace-nowrap"
                 >
-
-                  <td className="px-4 py-4">
-                    <input type="checkbox" />
-                  </td>
-
-                  <td className="px-4 py-4"></td>
-
-                  <td className="px-4 py-4"></td>
-
-                  <td className="px-4 py-4"></td>
-
-                  <td className="px-4 py-4"></td>
-
-                  <td className="px-4 py-4"></td>
-
-                  <td className="px-4 py-4"></td>
-
-                  <td className="px-4 py-4"></td>
-
-                  <td className="px-4 py-4"></td>
-
-                  <td className="px-4 py-4"></td>
-
-                  <td className="px-4 py-4"></td>
-
-                  <td className="px-4 py-4"></td>
-
-                </tr>
-
+                  {h}
+                </th>
               ))}
-
-            </tbody>
-
-          </table>
-
-        </div>
-
-        {/* PAGINATION */}
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-4 mt-5 p-5 border-t border-gray-100">
-
-          <div className="text-sm text-gray-500">
-            Showing 1 - 5 of 120 OOV orders
-          </div>
-
-          <div className="flex items-center gap-2">
-
-            <button
-              type="button"
-              onClick={() => scrollTable(-300)}
-              className="w-9 h-9 border rounded-lg hover:bg-gray-50 flex items-center justify-center text-sm font-medium"
-            >
-              &lt;
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToPosition("start")}
-              className="w-9 h-9 border rounded-lg hover:bg-gray-50 flex items-center justify-center text-sm font-medium"
-            >
-              1
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToPosition("mid")}
-              className="w-9 h-9 border rounded-lg hover:bg-gray-50 flex items-center justify-center text-sm font-medium"
-            >
-              2
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToPosition("end")}
-              className="w-9 h-9 border rounded-lg hover:bg-gray-50 flex items-center justify-center text-sm font-medium"
-            >
-              3
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollTable(300)}
-              className="w-9 h-9 border rounded-lg hover:bg-gray-50 flex items-center justify-center text-sm font-medium"
-            >
-              &gt;
-            </button>
-
-          </div>
-
-        </div>
-
+            </tr>
+          </thead>
+          <tbody>
+            {sampleOOVOrders.map((order) => (
+              <tr
+                key={order.sn}
+                className="border-b border-[#D1D5DB] last:border-b-0 hover:bg-[#FFFAF6]"
+              >
+                <td className="px-4 py-3">
+                  <input type="checkbox" className="w-4 h-4 rounded border-[#D1D5DB] accent-[#C2410C]" />
+                </td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">{order.sn}</td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">{order.date}</td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <span className="text-sm font-semibold text-[#C2410C] cursor-pointer hover:underline">
+                    {order.trackingId}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">{order.orderType}</td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <div className="text-sm text-[#030712]">{order.sender}</div>
+                  <div className="text-xs text-[#6B7280] mt-0.5">{order.senderPhone}</div>
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <div className="text-sm text-[#030712]">{order.receiver}</div>
+                  <div className="text-xs text-[#6B7280] mt-0.5">{order.receiverPhone}</div>
+                </td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">{order.location}</td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">{order.weight}</td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap font-medium">{order.cod}</td>
+                <td className="px-4 py-3 text-sm text-[#030712] whitespace-nowrap">{order.lastUpdated}</td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <span className="text-[#6B7280] text-xs italic">{order.remark}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
+      {/* PAGINATION */}
+      <Pagination totalResults={120} />
     </div>
   );
 }

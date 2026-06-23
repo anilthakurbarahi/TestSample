@@ -1,9 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
-body {
+html, body {
   margin: 0;
   padding: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+body {
   box-sizing: border-box;
   font-family: sans-serif;
   background-color: #f3f4f6;
@@ -29,6 +35,30 @@ body {
   --sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
+
+  /* Dashboard color tokens */
+  --color-background-surface: #FFFFFF;
+  --color-background-primary-invert-default: #FFEDD5;
+  --color-background-primary-default: #C2410C;
+  --color-border-default: #D1D5DB;
+  --color-border-primary: #C2410C;
+  --color-text-caption: #4B5563;
+  --color-text-primary: #C2410C;
+  --color-text-default: #030712;
+  --color-text-base: #030712;
+  --color-text-placeholder: #6B7280;
+  --color-icon-caption: #4B5563;
+  --color-icon-default: #000000;
+  --color-icon-base: #030712;
+  --color-icon-primary: #C2410C;
+  --color-icon-placeholder: #D1D5DB;
+  --color-accent-yellow: #D0C82F;
+  --color-background-elevated: #FFEDD5;
+  --color-background-warning: #FFF7ED;
+
+  --color-text-success: #15803D;
+  --color-text-info:    #1D4ED8;
+  --color-text-warning: #A16207;
 
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
@@ -101,6 +131,16 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+.scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
 html,
 body,
 #root {
